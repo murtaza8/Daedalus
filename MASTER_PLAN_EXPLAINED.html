@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAEDALUS — Explained</title>
+<style>
+  :root{
+    --bg:#f7f5f0; --ink:#1f2329; --muted:#5b6471; --line:#e2ddd2; --card:#ffffff;
+    --loop0:#0d9488; --loop0-bg:#e6f5f3;     /* generators  */
+    --loop1:#d97706; --loop1-bg:#fbf0df;     /* cascade     */
+    --loop2:#7c3aed; --loop2-bg:#f0e9fb;     /* meta-learner*/
+    --gov:#475569;  --gov-bg:#eef1f5;        /* governance  */
+    --accent:#c0392b;
+    --radius:14px; --shadow:0 1px 3px rgba(0,0,0,.07),0 8px 24px rgba(0,0,0,.05);
+    --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  h1,h2,h3{line-height:1.2;letter-spacing:-.01em}
+  h2{font-size:30px;margin:0 0 .2em}
+  h3{font-size:21px;margin:1.6em 0 .4em}
+  p{margin:.7em 0}
+  a{color:var(--loop2)}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  code{background:#eee7d8;border-radius:5px;padding:.08em .4em;font-size:.86em;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* hero */
+  .hero{background:linear-gradient(160deg,#1b2735 0%,#2c2140 60%,#3a2330 100%);color:#f4f1ea;
+    padding:64px 0 52px;border-bottom:4px solid var(--accent)}
+  .hero .wrap{max-width:var(--maxw)}
+  .eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:#c8a9ff;margin:0 0 12px}
+  .hero h1{font-size:52px;margin:0 0 6px}
+  .hero .tag{font-size:20px;color:#d9d3ea;max-width:660px}
+  .hero .sub{margin-top:18px;font-size:15px;color:#a9b2c4}
+  .pill{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+    border-radius:999px;padding:4px 12px;font-size:13px;margin:14px 8px 0 0;color:#e9e4f5}
+
+  /* sticky nav */
+  nav.toc{position:sticky;top:0;z-index:10;background:rgba(247,245,240,.93);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 22px;max-width:var(--maxw)}
+  nav.toc a{white-space:nowrap;font-size:13px;color:var(--muted);text-decoration:none;
+    padding:5px 10px;border-radius:8px}
+  nav.toc a:hover{background:#ece6d8;color:var(--ink)}
+
+  section{padding:46px 0;border-bottom:1px solid var(--line)}
+  .lead{font-size:19px;color:var(--muted)}
+  .partnum{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-bottom:14px}
+
+  /* color tags per loop */
+  .t0{background:var(--loop0-bg);color:var(--loop0)}
+  .t1{background:var(--loop1-bg);color:var(--loop1)}
+  .t2{background:var(--loop2-bg);color:var(--loop2)}
+  .tg{background:var(--gov-bg);color:var(--gov)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;box-shadow:var(--shadow);margin:16px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:680px){.grid2{grid-template-columns:1fr}.hero h1{font-size:38px}}
+
+  .callout{border-left:4px solid var(--loop2);background:#fff;border-radius:0 12px 12px 0;
+    padding:14px 18px;margin:18px 0;box-shadow:var(--shadow)}
+  .callout .lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--loop2);margin-bottom:4px}
+  .analogy{border-left-color:var(--loop0)} .analogy .lbl{color:var(--loop0)}
+  .warn{border-left-color:var(--accent)} .warn .lbl{color:var(--accent)}
+
+  .pt{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);
+    border-radius:12px;overflow:hidden;margin:18px 0;background:#fff}
+  .pt>div{padding:14px 18px}
+  .pt .plain{background:#fbfaf6;border-right:1px solid var(--line)}
+  .pt .tech{background:#fff}
+  .pt h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  .pt .plain h4{color:var(--loop0)} .pt .tech h4{color:var(--loop2)}
+  @media(max-width:680px){.pt{grid-template-columns:1fr}.pt .plain{border-right:none;border-bottom:1px solid var(--line)}}
+
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 18px;margin:12px 0}
+  details[open]{box-shadow:var(--shadow)}
+  summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--loop2)}
+  summary::marker{color:var(--loop2)}
+
+  figure{margin:22px 0;text-align:center}
+  figure svg{max-width:100%;height:auto}
+  figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#efe9db}
+
+  .tierrow{display:flex;gap:14px;align-items:flex-start;margin:12px 0;background:#fff;
+    border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .tierrow .badge{flex:none;width:54px;height:54px;border-radius:12px;display:flex;align-items:center;
+    justify-content:center;font-weight:800;font-size:18px;color:#fff}
+  .who{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-radius:6px;
+    padding:2px 8px;margin-left:8px}
+  .who.ai{background:var(--loop1-bg);color:var(--loop1)}
+  .who.human{background:#e7f0ff;color:#2563eb}
+
+  .glos dt{font-weight:700;margin-top:12px}
+  .glos dd{margin:2px 0 0;color:var(--muted)}
+
+  footer{padding:40px 0 70px;color:var(--muted);font-size:15px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 0;font-size:14px}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:13px;height:13px;border-radius:4px;display:inline-block}
+  .num{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Overhang Labs · Internal</p>
+    <h1>DAEDALUS</h1>
+    <p class="tag">A machine that invents business ideas, ruthlessly tests them, and gets better at judging as real-world results come back.</p>
+    <p class="sub">This page explains the project in plain language — and lets you dig as deep as you like. No technical background needed to start.</p>
+    <div>
+      <span class="pill">6-week experiment · ends 6 Aug 2026</span>
+      <span class="pill">Goal: find one profitable AI opportunity</span>
+      <span class="pill">AI-directed · human-governed</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#why">1 · Why</a>
+    <a href="#picture">2 · The big picture</a>
+    <a href="#loops">3 · Three loops</a>
+    <a href="#born">4 · How ideas are born</a>
+    <a href="#gauntlet">5 · The gauntlet</a>
+    <a href="#learn">6 · How it learns</a>
+    <a href="#safe">7 · Honest &amp; safe</a>
+    <a href="#build">8 · The build</a>
+    <a href="#docs">9 · How we work</a>
+    <a href="#glossary">10 · Glossary</a>
+  </div>
+</nav>
+
+<!-- TLDR -->
+<section id="tldr">
+  <div class="wrap">
+    <h2>The one-paragraph version</h2>
+    <p class="lead">Overhang Labs is a small venture lab betting that today's AI can already do far more than most people use it for. Rather than brainstorm one idea and hope, we are building <strong>DAEDALUS</strong>: a system that generates a wide, diverse stream of startup ideas, puts each through an escalating series of tests, brings the best survivors to the human founders for a taste decision, and runs cheap real-world experiments on the winners. Crucially, it <em>watches how its own predictions turn out and recalibrates</em> — so its judgment improves over the six weeks instead of staying fixed.</p>
+    <div class="callout analogy">
+      <div class="lbl">In one analogy</div>
+      It's a talent-scouting operation for business ideas: scouts (AI) watch thousands of tryouts, a few make it to the coaches (founders), the most promising play a real game (a market test), and the scouting department keeps a notebook of what actually predicts a winner — and rewrites that notebook every week.
+    </div>
+  </div>
+</section>
+
+<!-- 1 WHY -->
+<section id="why">
+  <div class="wrap">
+    <span class="partnum t1">Part 1 · Why we're doing this</span>
+    <h2>The opportunity, and the hard problem</h2>
+    <p><strong>The opportunity — the "capability overhang."</strong> Frontier AI can already do more than most companies realize, and it's improving every few months. There's a gap between what's <em>possible</em> and what's actually <em>used</em>. Overhang Labs exists to find a profitable business sitting in that gap — something AI makes newly attractive now or within three to six months.</p>
+
+    <p><strong>Why a system, not a brainstorm.</strong> Anyone can list ten AI startup ideas in an afternoon. The trouble is telling the good ones from the plausible-sounding junk. People fall in love with whichever idea they thought of first. A system can stay diverse, stay skeptical, and test at a scale no group of three founders could.</p>
+
+    <h3>The catch that shapes everything</h3>
+    <p>Here's the problem at the heart of the design. Other famous "self-improving" AI systems work because they have a cheap, automatic scorekeeper: code either passes its tests or it doesn't; a chess move wins or loses. <strong>Business-idea quality has no such scorekeeper.</strong> You can't instantly know if an idea will make money.</p>
+
+    <div class="callout analogy">
+      <div class="lbl">Analogy · the scout with no game film</div>
+      Imagine a talent scout who must rank players but is never allowed to watch a real game. They'd start rewarding whatever <em>looks</em> impressive — height, confidence, a good highlight reel — and miss who actually wins. An AI judging ideas with no real-world feedback does the same: it drifts toward ideas that <em>sound</em> brilliant. The industry name for that failure is "slop" — endless generic "AI wrapper" pitches.
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:.2em">The research that proves the danger</h3>
+      <p>A 2025 study found AI-generated research ideas were rated <em>more novel</em> than experts' ideas — a great headline. But a follow-up that actually had people <strong>execute</strong> those ideas found the novelty advantage <strong>vanished</strong>. Ideas that dazzle on paper don't necessarily survive contact with reality. This "ideation–execution gap" is exactly why DAEDALUS refuses to trust its own clever-sounding scores and insists on grounding them in evidence and real tests.</p>
+      <figure>
+        <svg viewBox="0 0 640 150" role="img" aria-label="On paper AI ideas score high; after execution the advantage disappears">
+          <text x="20" y="24" font-size="13" fill="#5b6471">On paper (judged by reading)</text>
+          <rect x="20" y="34" width="250" height="24" rx="5" fill="#e2ddd2"/>
+          <rect x="20" y="34" width="230" height="24" rx="5" fill="#0d9488"/>
+          <text x="258" y="51" font-size="12" fill="#0d9488">AI ideas: high novelty</text>
+          <rect x="20" y="66" width="160" height="24" rx="5" fill="#9aa3b0"/>
+          <text x="188" y="83" font-size="12" fill="#5b6471">Expert ideas</text>
+          <line x1="330" y1="20" x2="330" y2="120" stroke="#e2ddd2"/>
+          <text x="360" y="24" font-size="13" fill="#5b6471">After real execution</text>
+          <rect x="360" y="34" width="170" height="24" rx="5" fill="#e2ddd2"/>
+          <rect x="360" y="34" width="150" height="24" rx="5" fill="#d97706"/>
+          <text x="518" y="51" font-size="12" fill="#d97706">AI ideas: ~the same</text>
+          <rect x="360" y="66" width="158" height="24" rx="5" fill="#9aa3b0"/>
+          <text x="526" y="83" font-size="12" fill="#5b6471">Experts</text>
+          <text x="20" y="138" font-size="12" fill="#c0392b">The gap between "sounds great" and "works" is the whole problem.</text>
+        </svg>
+      </figure>
+    </div>
+    <p><strong>So the real engineering challenge isn't the idea factory — it's the scorekeeper.</strong> We need a way to judge ideas that is (1) cheap enough to run thousands of times, (2) grounded enough that chasing a high score doesn't just produce slop, and (3) able to improve itself as real results arrive. Everything in the next sections is built to deliver that scorekeeper.</p>
+  </div>
+</section>
+
+<!-- 2 BIG PICTURE -->
+<section id="picture">
+  <div class="wrap">
+    <span class="partnum t1">Part 2 · The whole thing in one picture</span>
+    <h2>How an idea travels through DAEDALUS</h2>
+    <p>Ideas are <em>generated</em>, stored in a <em>diversity library</em>, then run through a <em>gauntlet</em> of escalating tests. Survivors reach the human founders and then a real-world test. Every result flows into a <em>learning loop</em> that tunes the whole machine.</p>
+    <figure>
+      <svg viewBox="0 0 900 360" role="img" aria-label="Pipeline: generators to archive to the six-tier cascade to the ledger and meta-learner, which feeds back">
+        <defs>
+          <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 Z" fill="#8a8475"/>
+          </marker>
+        </defs>
+        <!-- Loop 0 -->
+        <rect x="20" y="150" width="150" height="84" rx="12" fill="#e6f5f3" stroke="#0d9488"/>
+        <text x="95" y="180" text-anchor="middle" font-size="14" font-weight="700" fill="#0d7a70">GENERATORS</text>
+        <text x="95" y="200" text-anchor="middle" font-size="11" fill="#0d7a70">invent diverse ideas</text>
+        <text x="95" y="216" text-anchor="middle" font-size="11" fill="#0d7a70">(seed · mutate · mix)</text>
+        <!-- Archive -->
+        <rect x="200" y="150" width="150" height="84" rx="12" fill="#e6f5f3" stroke="#0d9488"/>
+        <text x="275" y="180" text-anchor="middle" font-size="14" font-weight="700" fill="#0d7a70">DIVERSITY</text>
+        <text x="275" y="197" text-anchor="middle" font-size="14" font-weight="700" fill="#0d7a70">LIBRARY</text>
+        <text x="275" y="216" text-anchor="middle" font-size="11" fill="#0d7a70">best idea per niche</text>
+        <!-- Cascade -->
+        <rect x="380" y="120" width="320" height="150" rx="12" fill="#fbf0df" stroke="#d97706"/>
+        <text x="540" y="146" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">THE GAUNTLET (6 tiers)</text>
+        <text x="540" y="170" text-anchor="middle" font-size="12" fill="#b45309">T0 screen → T1 evidence → T2 red-team</text>
+        <text x="540" y="190" text-anchor="middle" font-size="12" fill="#b45309">→ T3 forecast → T4 humans → T5 market</text>
+        <text x="540" y="216" text-anchor="middle" font-size="11" fill="#b45309">cheap kills first; only the best go deep</text>
+        <rect x="408" y="232" width="120" height="22" rx="6" fill="#fff" stroke="#d97706"/>
+        <text x="468" y="247" text-anchor="middle" font-size="11" fill="#b45309">AI does T0–T3</text>
+        <rect x="552" y="232" width="120" height="22" rx="6" fill="#e7f0ff" stroke="#2563eb"/>
+        <text x="612" y="247" text-anchor="middle" font-size="11" fill="#2563eb">humans do T4–T5</text>
+        <!-- Ledger + meta -->
+        <rect x="730" y="150" width="150" height="84" rx="12" fill="#f0e9fb" stroke="#7c3aed"/>
+        <text x="805" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#6d28d9">LEARNING</text>
+        <text x="805" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#6d28d9">LOOP</text>
+        <text x="805" y="216" text-anchor="middle" font-size="11" fill="#6d28d9">grades its own grader</text>
+        <!-- arrows forward -->
+        <line x1="170" y1="192" x2="198" y2="192" stroke="#8a8475" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="350" y1="192" x2="378" y2="192" stroke="#8a8475" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="700" y1="192" x2="728" y2="192" stroke="#8a8475" stroke-width="2" marker-end="url(#arr)"/>
+        <!-- ground truth label -->
+        <text x="540" y="300" text-anchor="middle" font-size="11" fill="#6d28d9">real outcomes (founder picks, market tests) ──▶ become the answer key</text>
+        <!-- feedback arrow (meta back to generators/cascade) -->
+        <path d="M805,234 C805,330 95,330 95,236" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+        <text x="430" y="345" text-anchor="middle" font-size="11" fill="#6d28d9">feeds back better prompts · weights · taste · playbook (the recalibration)</text>
+      </svg>
+      <figcaption>Solid arrows = an idea moving forward. Dashed purple = the system improving itself from real results.</figcaption>
+    </figure>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--loop0)"></i> Loop 0 — generate &amp; diversify</span>
+      <span><i class="dot" style="background:var(--loop1)"></i> Loop 1 — test (the gauntlet)</span>
+      <span><i class="dot" style="background:var(--loop2)"></i> Loop 2 — learn &amp; recalibrate</span>
+    </div>
+  </div>
+</section>
+
+<!-- 3 LOOPS -->
+<section id="loops">
+  <div class="wrap">
+    <span class="partnum t2">Part 3 · The three loops</span>
+    <h2>One machine, three nested rhythms</h2>
+    <p>DAEDALUS runs three loops at different speeds. The clearest way to picture them is a factory.</p>
+    <div class="grid2">
+      <div class="card" style="border-top:4px solid var(--loop0)">
+        <h3 style="margin-top:0;color:var(--loop0)">Loop 0 · the assembly line</h3>
+        <p><strong>Fast.</strong> Produces a steady stream of varied ideas and keeps a library of the best one in every category, so the lineup never becomes ten versions of the same thing.</p>
+      </div>
+      <div class="card" style="border-top:4px solid var(--loop1)">
+        <h3 style="margin-top:0;color:var(--loop1)">Loop 1 · quality inspection</h3>
+        <p><strong>Medium.</strong> The gauntlet. Each idea passes through escalating checks; cheap checks kill the obvious failures first, expensive checks are reserved for survivors.</p>
+      </div>
+      <div class="card" style="border-top:4px solid var(--loop2)">
+        <h3 style="margin-top:0;color:var(--loop2)">Loop 2 · the R&amp;D department</h3>
+        <p><strong>Slow.</strong> Improves the factory itself — retunes the inspectors, rewrites the playbook, learns the founders' taste — based on which past judgments turned out to be right.</p>
+      </div>
+      <div class="card" style="border-top:4px solid var(--gov)">
+        <h3 style="margin-top:0;color:var(--gov)">The guardrail</h3>
+        <p>Loop 2 may rewrite <em>instructions and scorecards</em> — never the factory's core machinery. Structural changes need a human. (See Part 7, the "Icarus rule".)</p>
+      </div>
+    </div>
+    <div class="callout">
+      <div class="lbl">Why three speeds matter</div>
+      The fast loop keeps options open; the medium loop separates good from bad; the slow loop makes the whole thing smarter over time. A system with only the first two would be a fancy filter. The third loop is what makes DAEDALUS <em>self-recalibrating</em>.
+    </div>
+  </div>
+</section>
+
+<!-- 4 IDEAS BORN -->
+<section id="born">
+  <div class="wrap">
+    <span class="partnum t0">Part 4 · How ideas are born</span>
+    <h2>Problems first, and deliberate diversity</h2>
+    <p>DAEDALUS does <strong>not</strong> start with "here's an AI, what could it do?" It starts with <strong>painful, expensive, or slow real-world work</strong> — then asks what AI now makes newly possible. Ideas come from several "moves": fresh problem-hunting, small tweaks to a promising idea, blending two good ideas, and bold jumps that take a working idea into a distant industry.</p>
+
+    <h3>The map of niches (and the North Star)</h3>
+    <p>Instead of keeping the single "best" idea, DAEDALUS keeps the <strong>best idea in every niche</strong> — a niche being a combination of <em>where</em> (Pakistan / international), <em>for whom</em> (a small business, an enterprise, a government…), <em>what form</em> (software, a service, a marketplace…), and so on. Picture a giant grid; the system tries to fill every cell with its strongest candidate.</p>
+    <figure>
+      <svg viewBox="0 0 560 230" role="img" aria-label="A grid of niches, each cell holding the best idea found so far, some empty">
+        <text x="10" y="16" font-size="12" fill="#5b6471">each square = one niche · color = how strong the best idea there is · white = unexplored</text>
+        <g>
+          <!-- generate a grid -->
+          <!-- row by row with varying fills -->
+          <!-- helper colors: weak #cdebe7, mid #6cc6bd, strong #0d9488 -->
+          <!-- We'll lay 12 x 5 -->
+          <!-- Row 1 -->
+          <g transform="translate(10,28)">
+            <!-- columns -->
+            <rect x="0"   y="0" width="40" height="34" rx="5" fill="#0d9488"/>
+            <rect x="44"  y="0" width="40" height="34" rx="5" fill="#cdebe7"/>
+            <rect x="88"  y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+            <rect x="132" y="0" width="40" height="34" rx="5" fill="#fff" stroke="#e2ddd2"/>
+            <rect x="176" y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+            <rect x="220" y="0" width="40" height="34" rx="5" fill="#0d9488"/>
+            <rect x="264" y="0" width="40" height="34" rx="5" fill="#fff" stroke="#e2ddd2"/>
+            <rect x="308" y="0" width="40" height="34" rx="5" fill="#cdebe7"/>
+            <rect x="352" y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+            <rect x="396" y="0" width="40" height="34" rx="5" fill="#fff" stroke="#e2ddd2"/>
+            <rect x="440" y="0" width="40" height="34" rx="5" fill="#0d9488"/>
+            <rect x="484" y="0" width="40" height="34" rx="5" fill="#cdebe7"/>
+          </g>
+          <g transform="translate(10,66)">
+            <rect x="0"   y="0" width="40" height="34" rx="5" fill="#cdebe7"/>
+            <rect x="44"  y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+            <rect x="88"  y="0" width="40" height="34" rx="5" fill="#fff" stroke="#e2ddd2"/>
+            <rect x="132" y="0" width="40" height="34" rx="5" fill="#0d9488"/>
+            <rect x="176" y="0" width="40" height="34" rx="5" fill="#cdebe7"/>
+            <rect x="220" y="0" width="40" height="34" rx="5" fill="#fff" stroke="#e2ddd2"/>
+            <rect x="264" y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+            <rect x="308" y="0" width="40" height="34" rx="5" fill="#0d9488"/>
+            <rect x="352" y="0" width="40" height="34" rx="5" fill="#cdebe7"/>
+            <rect x="396" y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+            <rect x="440" y="0" width="40" height="34" rx="5" fill="#fff" stroke="#e2ddd2"/>
+            <rect x="484" y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+          </g>
+          <g transform="translate(10,104)">
+            <rect x="0"   y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+            <rect x="44"  y="0" width="40" height="34" rx="5" fill="#0d9488"/>
+            <rect x="88"  y="0" width="40" height="34" rx="5" fill="#cdebe7"/>
+            <rect x="132" y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+            <rect x="176" y="0" width="40" height="34" rx="5" fill="#0d9488"/>
+            <rect x="220" y="0" width="40" height="34" rx="5" fill="#cdebe7"/>
+            <rect x="264" y="0" width="40" height="34" rx="5" fill="#fff" stroke="#e2ddd2"/>
+            <rect x="308" y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+            <rect x="352" y="0" width="40" height="34" rx="5" fill="#0d9488"/>
+            <rect x="396" y="0" width="40" height="34" rx="5" fill="#cdebe7"/>
+            <rect x="440" y="0" width="40" height="34" rx="5" fill="#6cc6bd"/>
+            <rect x="484" y="0" width="40" height="34" rx="5" fill="#fff" stroke="#e2ddd2"/>
+          </g>
+        </g>
+      </svg>
+      <figcaption>Keeping the best idea per niche is the system's built-in defense against collapsing into one kind of idea.</figcaption>
+    </figure>
+    <div class="callout analogy">
+      <div class="lbl">The North Star, made concrete</div>
+      The long-term vision talks about honoring both the "polychromatic range of human affairs" and the "common threads" that connect people. That isn't poetry bolted on — it's literally this grid. The <strong>many niches</strong> are the range of human affairs; the <strong>patterns the system learns across niches</strong> ("ideas with no clear buyer tend to die everywhere") are the common threads.
+    </div>
+    <details>
+      <summary>Go deeper · how niches and "moves" actually work</summary>
+      <p>Each idea is tagged on six dimensions (geography, output form, buyer type, AI-capability timing, industry, and starting-capital band). Those six coordinates pick the grid cell. New ideas come from four operators: fresh <em>problem-first seeding</em>, <em>mutation</em> (change one dimension), <em>crossover</em> (blend two ideas from different cells), and <em>abstraction-jump</em> (re-instantiate an idea's core job in a distant industry). Several semi-independent "islands" explore in parallel and occasionally swap their best ideas, which prevents the whole library from converging on one style. Full detail: <code>specs/generators.md</code>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 5 GAUNTLET -->
+<section id="gauntlet">
+  <div class="wrap">
+    <span class="partnum t1">Part 5 · The gauntlet</span>
+    <h2>Six tiers, each tougher than the last</h2>
+    <p>The genius of the gauntlet is <strong>order and cost</strong>. The first test is dirt-cheap and kills roughly nine out of ten ideas. Each later test is more expensive and more realistic, so the lab only spends serious effort — and scarce founder time — on ideas that have already earned it.</p>
+    <figure>
+      <svg viewBox="0 0 720 300" role="img" aria-label="A funnel: many ideas enter at T0, very few survive to T5">
+        <defs></defs>
+        <!-- funnel bars, decreasing width, each labeled -->
+        <g font-size="12" fill="#fff">
+          <rect x="60"  y="20"  width="600" height="34" rx="6" fill="#f2b35a"/>
+          <text x="70" y="42" fill="#7a4b08" font-weight="700">T0 · cheap blinded screen</text>
+          <text x="650" y="42" text-anchor="end" fill="#7a4b08" class="num">1000 in → ~100</text>
+
+          <rect x="110" y="60"  width="500" height="34" rx="6" fill="#eda23f"/>
+          <text x="120" y="82" fill="#fff" font-weight="700">T1 · gather real evidence</text>
+          <text x="600" y="82" text-anchor="end" class="num">~50</text>
+
+          <rect x="160" y="100" width="400" height="34" rx="6" fill="#e2912b"/>
+          <text x="170" y="122" font-weight="700">T2 · red-team (attack it)</text>
+          <text x="550" y="122" text-anchor="end" class="num">~25</text>
+
+          <rect x="210" y="140" width="300" height="34" rx="6" fill="#d97706"/>
+          <text x="220" y="162" font-weight="700">T3 · make testable forecasts</text>
+          <text x="500" y="162" text-anchor="end" class="num">~12</text>
+
+          <rect x="260" y="180" width="200" height="34" rx="6" fill="#2563eb"/>
+          <text x="270" y="202" font-weight="700">T4 · founders choose</text>
+          <text x="450" y="202" text-anchor="end" class="num">~5</text>
+
+          <rect x="300" y="220" width="120" height="34" rx="6" fill="#1d4ed8"/>
+          <text x="310" y="242" font-weight="700">T5 · real test</text>
+          <text x="410" y="242" text-anchor="end" class="num">~2</text>
+        </g>
+        <text x="60" y="278" font-size="12" fill="#5b6471">Orange = AI does it, at scale &amp; cheaply.&#160;&#160;Blue = humans do it — the scarce, irreplaceable judgment.</text>
+        <text x="60" y="294" font-size="11" fill="#9aa3b0">Counts are illustrative, to show the shape.</text>
+      </svg>
+    </figure>
+
+    <div class="tierrow">
+      <div class="badge" style="background:#f2b35a">T0</div>
+      <div><strong>Cheap blinded screen</strong> <span class="who ai">AI · seconds</span><br>
+      Ideas are compared head-to-head by several AI models that <em>can't see who wrote each idea</em> (so no favoritism). Obvious non-starters — anything illegal, pure gambling, or whose whole value a big platform would absorb for free — are killed instantly. <em>Kills ~90%.</em></div>
+    </div>
+    <div class="tierrow">
+      <div class="badge" style="background:#eda23f">T1</div>
+      <div><strong>Gather real evidence</strong> <span class="who ai">AI · minutes</span><br>
+      For survivors, the system searches the web and builds an evidence file: Do real competitors exist? Is this already a built-in feature somewhere? What do people pay today? Claims without a source are openly labeled as assumptions.</div>
+    </div>
+    <div class="tierrow">
+      <div class="badge" style="background:#e2912b">T2</div>
+      <div><strong>Red-team</strong> <span class="who ai">AI · minutes</span><br>
+      A dedicated "killer" AI builds the strongest possible case for why the idea will fail — using the evidence file, not guesses. The idea has to survive the best attack against it.</div>
+    </div>
+    <div class="tierrow">
+      <div class="badge" style="background:#d97706">T3</div>
+      <div><strong>Make testable forecasts</strong> <span class="who ai">AI · minutes</span><br>
+      Vague optimism becomes specific, checkable predictions with a deadline ("a cold-email test will get at least a 5% reply rate"). Some resolve within days; these become the answer key the learning loop grades itself against.</div>
+    </div>
+    <div class="tierrow">
+      <div class="badge" style="background:#2563eb">T4</div>
+      <div><strong>Founders choose</strong> <span class="who human">Humans · the scarce signal</span><br>
+      The founders see a short, deliberately <em>varied</em> shortlist and make quick side-by-side preference calls with notes. Human taste is the one thing AI can't fake — so we spend it only here. Any founder can veto.</div>
+    </div>
+    <div class="tierrow">
+      <div class="badge" style="background:#1d4ed8">T5</div>
+      <div><strong>Real-world test</strong> <span class="who human">Humans · days</span><br>
+      The smallest experiment that settles the biggest doubt: a landing page, cold outreach, a pre-sale, a letter of intent. Success and kill thresholds are written down <em>before</em> the test. This is the truest signal — and it grades the earlier forecasts.</div>
+    </div>
+
+    <div class="callout warn">
+      <div class="lbl">A deliberate design choice</div>
+      Notice evidence (T1) comes <em>before</em> the attack (T2). An earlier draft attacked ideas first — but attacking before gathering facts is just opinion. We reordered it so the red-team fights with real evidence, while keeping a quick "obvious fatal flaw" reflex back in T0 so junk still dies cheaply.
+    </div>
+    <details>
+      <summary>Go deeper · the scoring, bias controls, and "channel divergence"</summary>
+      <p>T0 uses an Elo rating (like chess) from many blinded pairwise comparisons, with four bias controls: each pair is judged in both orders (position bias), by models from multiple families (herd/self-preference bias), with author identity hidden (favoritism), and every verdict must cite a specific criterion (verbosity/authority bias). The six tiers are <em>independent</em> signals, so there's no single number to game — and when they <em>disagree</em> (say, a high cheap-screen score but a flimsy evidence file) that disagreement is itself flagged as a likely-slop alarm. Full detail: <code>specs/evaluation.md</code>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 6 LEARN -->
+<section id="learn">
+  <div class="wrap">
+    <span class="partnum t2">Part 6 · How the machine learns</span>
+    <h2>A scorecard that grades the grader</h2>
+    <p>This is the part that makes DAEDALUS more than a filter. Every score and forecast it makes is <strong>written down and later checked against what actually happened</strong> — did the founders pick the idea the system rated highest? did the market test go the way it predicted? Over time it learns which of its own signals to trust and which to ignore, and it down-weights the ones that mislead.</p>
+
+    <div class="pt">
+      <div class="plain">
+        <h4>In plain words</h4>
+        It keeps a running report card on its own predictions. If the "cheap screen" keeps loving ideas that founders later reject, the cheap screen loses influence. If real market tests keep matching one signal, that signal gains influence.
+      </div>
+      <div class="tech">
+        <h4>Under the hood</h4>
+        Each evaluation channel's predictions are scored against ground truth with Brier score, calibration error (ECE), and rank correlation. A bounded, rollback-guarded update reweights the channels; changes are kept only if they improve held-out accuracy. See <code>specs/meta.md</code>.
+      </div>
+    </div>
+
+    <div class="callout analogy">
+      <div class="lbl">Analogy · the honest weather forecaster</div>
+      A good forecaster who says "70% chance of rain" should be right about 70% of those times. You can measure that. DAEDALUS measures itself the same way: when it says an idea has a 70% chance of passing a market test, it later checks whether 70%-claims actually come true ~70% of the time — and corrects itself when they don't.
+    </div>
+
+    <h3>The three clocks (how it learns fast enough)</h3>
+    <p>A six-week sprint is too short to wait for slow business outcomes. So the system sorts its feedback by how quickly it arrives, and starts learning from the fast signals on day one.</p>
+    <div class="grid2">
+      <div class="card"><h3 style="margin-top:0">⚡ Instant</h3><p>Quick fact-checks, plus a "backtest" against historical ideas with known fates. This lets the system calibrate itself <em>before</em> it's trusted, on the very first day.</p></div>
+      <div class="card"><h3 style="margin-top:0">🕑 Hours–days</h3><p>Founder preferences and fast market tests (click-through, reply rates). This is the main signal that compounds <em>during</em> the sprint.</p></div>
+      <div class="card"><h3 style="margin-top:0">📅 Weeks+</h3><p>Slow outcomes — pilots, revenue. These resolve later and inform the long game and the next phase.</p></div>
+      <div class="card" style="border-top:4px solid var(--loop2)"><h3 style="margin-top:0;color:var(--loop2)">The notebook</h3><p>Confirmed lessons become a structured <strong>playbook</strong> ("ideas in this niche with no distribution plan tend to die") that automatically warns or penalizes matching new ideas.</p></div>
+    </div>
+    <details>
+      <summary>Go deeper · backtesting, the playbook, and learned taste</summary>
+      <p><strong>Backtest:</strong> the evaluator is run over historical ideas with known outcomes and must correlate with reality before its live scores are trusted. <strong>Playbook:</strong> machine-readable rules with trigger conditions, actions (boost / penalize / require-a-check / reject), supporting evidence, and a confidence that decays if it stops being corroborated — a human-readable version is generated from it for the team's records. <strong>Taste model:</strong> past founder choices train a lightweight ranker that pre-sorts each new shortlist toward what the founders tend to like. Full detail: <code>specs/meta.md</code>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 7 SAFE -->
+<section id="safe">
+  <div class="wrap">
+    <span class="partnum tg">Part 7 · Staying honest &amp; safe</span>
+    <h2>Guardrails, on purpose</h2>
+    <div class="grid2">
+      <div class="card"><h3 style="margin-top:0">No gaming the score</h3><p>Because the system optimizes a number, it could learn to chase the number instead of real value (economists call this Goodhart's law). Defenses: keep ideas diverse, use several independent signals, treat disagreement between them as an alarm, and constantly re-anchor to real outcomes.</p></div>
+      <div class="card"><h3 style="margin-top:0">Ethics built in</h3><p>Gambling, betting, and anything illegal, deceptive, or harmful are hard-excluded automatically. Sensitive areas (surveillance, vulnerable groups, sensitive data, and more) are <em>flagged for mandatory human review</em> — never auto-pursued and never auto-killed by the machine.</p></div>
+      <div class="card" style="border-top:4px solid var(--accent)"><h3 style="margin-top:0;color:var(--accent)">The Icarus rule</h3><p>The system may improve its own <em>instructions and scorecards</em>. It may <strong>not</strong> rewrite its own core machinery. Any structural change requires a human and is reversible. Self-improvement, but on a leash.</p></div>
+      <div class="card"><h3 style="margin-top:0">Humans stay in charge</h3><p>AI leads research, generation, and the cheap evaluation at scale. Humans own values, ethics, money, contracts, public actions, and the final calls — and any founder can veto. AI does the heavy lifting; people do the judgment only people can do.</p></div>
+    </div>
+    <p style="margin-top:18px">Everything consequential is recorded in a tamper-evident log and mirrored to the team's shared drive, so the lab's memory lives in shared systems, not in any one person's head or chat.</p>
+  </div>
+</section>
+
+<!-- 8 BUILD -->
+<section id="build">
+  <div class="wrap">
+    <span class="partnum t1">Part 8 · The build &amp; the six weeks</span>
+    <h2>Built thin end-to-end first, then deepened</h2>
+    <p>Rather than build each part to perfection in isolation, we build a <strong>"walking skeleton"</strong> first — a thin version of the entire pipeline that actually runs end-to-end (by Phase 4). Then we deepen each part. That way there's always something working, and the riskiest integration questions are answered early.</p>
+    <figure>
+      <svg viewBox="0 0 760 230" role="img" aria-label="Six-week timeline of build phases">
+        <g font-size="12">
+          <line x1="60" y1="30" x2="60" y2="200" stroke="#e2ddd2"/>
+          <!-- week rows -->
+          <g fill="#1f2329">
+            <text x="10" y="48">Wk 1</text>
+            <text x="10" y="78">Wk 2</text>
+            <text x="10" y="108">Wk 3</text>
+            <text x="10" y="138">Wk 4</text>
+            <text x="10" y="168">Wk 5</text>
+            <text x="10" y="198">Wk 6</text>
+          </g>
+          <rect x="60" y="34" width="320" height="20" rx="5" fill="#0d9488"/>
+          <text x="68" y="49" fill="#fff">P0–P4 · skeleton + first shortlist</text>
+          <rect x="60" y="64" width="230" height="20" rx="5" fill="#14a89b"/>
+          <text x="68" y="79" fill="#fff">P5–P7 · diverse, grounded, red-teamed</text>
+          <rect x="60" y="94" width="250" height="20" rx="5" fill="#d97706"/>
+          <text x="68" y="109" fill="#fff">P8–P9 · forecasts + first market test</text>
+          <rect x="60" y="124" width="250" height="20" rx="5" fill="#ea8a12"/>
+          <text x="68" y="139" fill="#fff">P10–P11 · learning loop closes</text>
+          <rect x="60" y="154" width="250" height="20" rx="5" fill="#7c3aed"/>
+          <text x="68" y="169" fill="#fff">P12–P13 · real feedback + self-tuning</text>
+          <rect x="60" y="184" width="300" height="20" rx="5" fill="#6d28d9"/>
+          <text x="68" y="199" fill="#fff">P14 + harvest · drive winners to a decision</text>
+        </g>
+      </svg>
+      <figcaption>Fifteen phases (P0 → P14), each roughly one focused work session. The finish line: at least one opportunity taken to a real, decisive test by 6 August 2026.</figcaption>
+    </figure>
+    <p>Success isn't an elegant system — it's <strong>(a)</strong> at least one opportunity reaching a real-world go/no-go test with a clear recommendation by the deadline, and <strong>(b)</strong> measurable proof the system's judgment improved over the run.</p>
+  </div>
+</section>
+
+<!-- 9 HOW WE WORK -->
+<section id="docs">
+  <div class="wrap">
+    <span class="partnum tg">Part 9 · How we work on this project</span>
+    <h2>Where everything lives (the document map)</h2>
+    <p>The project is run through a small set of documents that fit together in layers. If you ever wonder "where do I look?", this is the map.</p>
+    <figure>
+      <svg viewBox="0 0 720 300" role="img" aria-label="How the project documents relate">
+        <defs>
+          <marker id="arr2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 Z" fill="#8a8475"/>
+          </marker>
+        </defs>
+        <!-- Constitution top -->
+        <rect x="180" y="14" width="360" height="46" rx="10" fill="#eef1f5" stroke="#475569"/>
+        <text x="360" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">THE CONSTITUTION (values · ethics · money)</text>
+        <text x="360" y="52" text-anchor="middle" font-size="11" fill="#475569">supreme — it governs everything below</text>
+        <line x1="360" y1="60" x2="360" y2="78" stroke="#8a8475" stroke-width="2" marker-end="url(#arr2)"/>
+        <!-- Master plan -->
+        <rect x="120" y="80" width="220" height="64" rx="10" fill="#fff" stroke="#d97706"/>
+        <text x="230" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">MASTER_PLAN.md</text>
+        <text x="230" y="122" text-anchor="middle" font-size="11" fill="#b45309">the blueprint / spine —</text>
+        <text x="230" y="137" text-anchor="middle" font-size="11" fill="#b45309">read fully every session</text>
+        <!-- specs -->
+        <rect x="380" y="80" width="220" height="64" rx="10" fill="#fff" stroke="#7c3aed"/>
+        <text x="490" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#6d28d9">specs/ </text>
+        <text x="490" y="122" text-anchor="middle" font-size="11" fill="#6d28d9">deep how-to detail —</text>
+        <text x="490" y="137" text-anchor="middle" font-size="11" fill="#6d28d9">read only your phase's spec</text>
+        <line x1="340" y1="112" x2="378" y2="112" stroke="#8a8475" stroke-width="2" marker-end="url(#arr2)"/>
+        <!-- plan board -->
+        <rect x="120" y="164" width="220" height="60" rx="10" fill="#fff" stroke="#0d9488"/>
+        <text x="230" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#0d7a70">PLAN.md</text>
+        <text x="230" y="206" text-anchor="middle" font-size="11" fill="#0d7a70">the live to-do board —</text>
+        <text x="230" y="220" text-anchor="middle" font-size="11" fill="#0d7a70">what's done &amp; what's next</text>
+        <line x1="230" y1="144" x2="230" y2="162" stroke="#8a8475" stroke-width="2" marker-end="url(#arr2)"/>
+        <!-- changes -->
+        <rect x="380" y="164" width="220" height="60" rx="10" fill="#fff" stroke="#9aa3b0"/>
+        <text x="490" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#5b6471">CHANGES.md</text>
+        <text x="490" y="206" text-anchor="middle" font-size="11" fill="#5b6471">the diary —</text>
+        <text x="490" y="220" text-anchor="middle" font-size="11" fill="#5b6471">anything done off-plan</text>
+        <!-- rules -->
+        <rect x="180" y="244" width="360" height="44" rx="10" fill="#eef1f5" stroke="#475569"/>
+        <text x="360" y="266" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">AGENTS.md · CLAUDE.md — the rules of the road</text>
+        <text x="360" y="282" text-anchor="middle" font-size="11" fill="#475569">one phase per session · honor the shared interfaces · never commit secrets</text>
+      </svg>
+    </figure>
+
+    <h3>How a work session flows</h3>
+    <ol>
+      <li><strong>Open the board</strong> (<code>PLAN.md</code>) to see the current phase.</li>
+      <li><strong>Read the blueprint</strong> (<code>MASTER_PLAN.md</code>) and <strong>only the one spec</strong> that phase points to (keeps things focused).</li>
+      <li><strong>Build it</strong> so it connects through the shared interfaces the blueprint defines.</li>
+      <li><strong>Tick the box</strong> on the board and note anything unusual in the diary.</li>
+    </ol>
+
+    <div class="pt">
+      <div class="plain">
+        <h4>If you're a founder</h4>
+        You mostly live in <strong>this page</strong>, the <strong>Constitution</strong> (the values), and <strong>PLAN.md</strong> (to see progress). Your irreplaceable moments are the T4 preference picks and T5 real-world tests.
+      </div>
+      <div class="tech">
+        <h4>If you're building</h4>
+        You live in <strong>MASTER_PLAN.md</strong> + the relevant <strong>specs/</strong> file, work one phase at a time from <strong>PLAN.md</strong>, and integrate via the interface seams (MASTER_PLAN §6).
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 GLOSSARY -->
+<section id="glossary">
+  <div class="wrap">
+    <span class="partnum t2">Part 10 · Glossary</span>
+    <h2>Plain-language glossary</h2>
+    <dl class="glos">
+      <dt>Capability overhang</dt><dd>The gap between what AI can already do and what people actually use it for — the opening Overhang Labs targets.</dd>
+      <dt>Slop</dt><dd>Generic, plausible-sounding but worthless ideas (e.g. "an AI wrapper for X") — the failure mode we engineer against.</dd>
+      <dt>Ideation–execution gap</dt><dd>The finding that ideas which sound novel often lose their edge once actually built. Why we insist on real tests.</dd>
+      <dt>The gauntlet / cascade</dt><dd>The six escalating tiers of testing (T0–T5) every idea must pass.</dd>
+      <dt>Blinded judging</dt><dd>Evaluating an idea without knowing who or which AI produced it, so nothing gets unfair favoritism.</dd>
+      <dt>Quality-Diversity (the niche map)</dt><dd>Keeping the best idea in <em>every</em> category rather than one overall winner, to stay diverse.</dd>
+      <dt>Red-team</dt><dd>An AI whose only job is to build the strongest case that an idea will fail.</dd>
+      <dt>Forecast / Brier score</dt><dd>A specific, checkable prediction with a deadline; the Brier score measures how accurate such probability predictions turn out to be.</dd>
+      <dt>Calibration</dt><dd>Whether stated confidence matches reality — "70% sure" should be right ~70% of the time.</dd>
+      <dt>Backtest (retrodiction)</dt><dd>Testing the system against past ideas with known outcomes, to trust it before risking real decisions.</dd>
+      <dt>Playbook</dt><dd>The system's growing, structured notebook of lessons that automatically warns about matching new ideas.</dd>
+      <dt>Taste model</dt><dd>What the system learns about the founders' preferences, used to pre-sort future shortlists.</dd>
+      <dt>Self-recalibration (bounded RSI)</dt><dd>The system improving its own instructions and scorecards — but never its core machinery (the Icarus rule).</dd>
+      <dt>Goodhart's law</dt><dd>"When a measure becomes a target, it stops being a good measure" — the gaming risk we guard against.</dd>
+      <dt>Walking skeleton</dt><dd>A thin, end-to-end working version of the whole system, built early (Phase 4).</dd>
+      <dt>Reverse delegation</dt><dd>The rule that AI should do any task it can, reserving humans for judgment, relationships, and real-world action.</dd>
+    </dl>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Where to go next.</strong></p>
+    <p>· <strong>Builders:</strong> <code>MASTER_PLAN.md</code> (the blueprint) + <code>specs/</code> (the deep detail).<br>
+       · <strong>Values &amp; governance:</strong> the Constitution in <code>initialcontext/</code> — supreme over everything here.<br>
+       · <strong>How the docs fit together:</strong> Part 9 above, or <code>AGENTS.md → "Document map &amp; workflow"</code>.</p>
+    <p style="margin-top:18px;color:#9aa3b0">DAEDALUS · a self-recalibrating innovation engine for Overhang Labs · companion to MASTER_PLAN.md. This page is for humans; the canonical engineering source of truth is MASTER_PLAN.md + specs/.</p>
+  </div>
+</footer>
+
+</body>
+</html>
