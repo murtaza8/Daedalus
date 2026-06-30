@@ -4,6 +4,23 @@
 
 ---
 
+## Quick Start (read this first)
+
+**Human guide:** open [`MASTER_PLAN_LITE_EXPLAINED.html`](MASTER_PLAN_LITE_EXPLAINED.html) — glossary, per-founder weekly schedule, prompts cheat sheet, setup steps.
+
+**The loop in three sentences:** Each Monday, an AI writes a `Cycle_Brief` and all three founders' AIs seed 5–8 ideas into `raw_ideas/`. Tuesday–Thursday the Apps Script blinds and scores ideas; founders research, red-team, and vote on a Google Form. Friday you pick 1–2 real micro-tests and the playbook updates for next week.
+
+**First-week checklist:**
+1. All founders — enable AI → Google Drive **write**; verify with a test Doc.
+2. Scaffold Drive — **fast path:** paste [`lite/DRIVE_SETUP_AGENT_PROMPT.md`](lite/DRIVE_SETUP_AGENT_PROMPT.md) into a Drive-connected coding agent (attach `lite/prompts/*.v1.md`); **manual path:** create §2 folder tree + Sheet tabs yourself.
+3. Muji — implement Apps Script walking skeleton ([`lite/APPS_SCRIPT_SPEC.md`](lite/APPS_SCRIPT_SPEC.md) steps 1–4).
+4. All — create Gems/Projects (Seed, Screen, Killer, Forecast); two NotebookLM notebooks.
+5. **Cycle 0 dry run** — 6 ideas end-to-end before the first real Monday.
+
+Full spec (§1–§8 below) is for reference and script build — don't block on reading it until after Cycle 0.
+
+---
+
 ## Context
 
 DAEDALUS as specified in `MASTER_PLAN.md` + `specs/` is a 14-phase Python system (SQLite, async multi-family clients, MAP-Elites, a meta-learner) that takes most of the six-week sprint just to build. The deadline is **6 Aug 2026**; today is **28 Jun 2026** — roughly **5 weekly cycles left**. The founders have no running code, no server, no API deployment — only **Google Drive (canonical repo), WhatsApp (comms), and personal AI subscriptions** (Abbas → GPT, Murtaza → Claude, Muji → Gemini), on **personal Gmail + Google AI Pro**, ~18–30 hrs/wk combined.

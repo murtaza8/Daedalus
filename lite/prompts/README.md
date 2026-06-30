@@ -1,22 +1,36 @@
-# DAEDALUS-Lite — Prompt Library (`01_Prompts/`)
+# DAEDALUS-Lite — Prompt Library
 
-The versioned, **model-neutral** role prompts that drive the weekly cycle (see `MASTER_PLAN_LITE.md` §4). Each pastes into any AI (Gemini Gem, Claude Project, ChatGPT Project/Custom GPT) and assumes the AI has read the shared Drive's `00_Context/` (Constitution, Context Pack, `House_IdeaCard_Format`).
+Versioned, **model-neutral** role prompts for the weekly cycle. See [`MASTER_PLAN_LITE.md`](../../MASTER_PLAN_LITE.md) §4 and the human guide [`MASTER_PLAN_LITE_EXPLAINED.html`](../../MASTER_PLAN_LITE_EXPLAINED.html).
 
-**This folder is the bounded-RSI surface** (the Icarus rule): prompts may evolve as founders see what works; nothing else self-modifies. Evolve by **bumping the version** (`...v1.md` → `...v2.md`), never overwriting — the `Config` tab records which version each cycle used.
+## How to use these (3 steps)
 
-| File | Role | Stage (cycle) | Run by |
-|---|---|---|---|
-| `00_house_format.v1.md` | The 12-field IdeaCard contract every model must emit | reference | all |
-| `10_seed.v1.md` | Problem-first ideation from the Cycle Brief | 0 Seed | all 3 families |
-| `11_variation_operators.v1.md` | Mutation / crossover / abstraction-jump on prior elites | 0 Seed (cycle 2+) | all 3 families |
-| `20_blind_normalize.v1.md` | Strip provenance + rewrite to one house voice | 1 Blind | script/Gemini |
-| `21_ethics_screen.v1.md` | Hard-exclude + sensitive-category flag | 1 Blind | script/Gemini |
-| `30_pairwise_screen.v1.md` | Blinded A vs B on Constitution criteria | 1 Screen (T0) | all 3 families |
-| `40_evidence_dossier.v1.md` | Deep-research dossier + verifiable sub-claims | 2 Ground (T1) | owner founder |
-| `50_redteam.v1.md` | Killer → advocate rebuttal → adjudication | 2 Red-team (T2) | different family |
-| `60_forecast.v1.md` | Decompose into resolvable forecasts | 3 Forecast (T3) | owner founder |
-| `70_preference_note_guide.v1.md` | How founders write consistent T4 notes | 4 Preference | the humans |
-| `80_playbook_extract.v1.md` | Propose typed heuristics from the cycle | 6 Remember | driver AI |
-| `90_cycle_brief.v1.md` | Compose next cycle's brief from state | 0 Frame | driver AI |
+1. **Upload to Drive** — copy each `*.v1.md` into Google Docs under `01_Prompts/` on the shared Drive (or run [`lite/DRIVE_SETUP_AGENT_PROMPT.md`](../DRIVE_SETUP_AGENT_PROMPT.md) to do this automatically).
+2. **Wire a Gem/Project** — create a Seed, Screen, Killer, or Forecast role in your AI; paste the Doc content as instructions. Add: *"Always read `00_Context/` and the current cycle's `Cycle_Brief` from Drive."*
+3. **Run on schedule** — see the **When** column below; match the day in the weekly schedule.
 
-**Conventions for all prompts.** Output the exact structure each prompt specifies, nothing else (so the Apps Script can parse it). When a field has no evidence, write `ASSUMPTION:` before it — never present a guess as fact (Constitution §6.3). Respect origin neutrality: never reveal or infer which model authored a card you are judging.
+**Repo → Drive:** edit prompts here in git (bump `v1` → `v2` when improving). Drive copies are what AIs read at runtime. Record active versions in the Sheet `Config` tab.
+
+**This folder is the bounded-RSI surface** (Icarus rule): only prompts may evolve autonomously; never overwrite — add a new version file.
+
+## Prompt index
+
+| File | When | Stage | Run by | Founder-facing? |
+|---|---|---|---|---|
+| `00_house_format.v1.md` | Reference | — | All generators | Yes (read) |
+| `10_seed.v1.md` | Monday | 0 Seed | All 3 AI families | Yes |
+| `11_variation_operators.v1.md` | Monday (cycle 2+) | 0 Variation | All 3 families | Yes |
+| `20_blind_normalize.v1.md` | Tuesday | 1 Blind | Apps Script / Gemini | **Script only** |
+| `21_ethics_screen.v1.md` | Tuesday | 1 Blind | Apps Script / Gemini | **Script only** |
+| `30_pairwise_screen.v1.md` | Tuesday | 1 Screen (T0) | All 3 families | Yes |
+| `40_evidence_dossier.v1.md` | Wednesday | 2 Ground (T1) | Owner founder | Yes |
+| `50_redteam.v1.md` | Wednesday | 2 Red-team (T2) | Different family | Yes |
+| `60_forecast.v1.md` | Thursday AM | 3 Forecast (T3) | Owner founder | Yes |
+| `70_preference_note_guide.v1.md` | Thursday PM | 4 Preference | Humans (before Form) | Yes |
+| `80_playbook_extract.v1.md` | Friday | 6 Remember | Driver AI + approve | Yes |
+| `90_cycle_brief.v1.md` | Monday first | 0 Frame | Driver AI | Yes |
+
+## Conventions
+
+- Output the exact structure each prompt specifies (Apps Script parses IdeaCards mechanically).
+- No evidence → prefix `ASSUMPTION:` — never present guesses as fact.
+- When judging: origin-neutral — never reveal or infer which model authored a card.

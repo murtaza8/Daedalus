@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAEDALUS-Lite — Start Here</title>
+<style>
+  :root{
+    --bg:#f5f4f0; --ink:#1c2127; --muted:#5a6270; --line:#e0dbd0; --card:#fff;
+    --accent:#b45309; --teal:#0d9488; --teal-bg:#e6f5f3;
+    --radius:12px; --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05);
+    --maxw:920px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  h1,h2,h3{line-height:1.25;letter-spacing:-.02em}
+  p{margin:.65em 0}
+  a{color:#1d4ed8}
+  code{background:#ede8da;border-radius:4px;padding:.05em .35em;font-size:.88em;font-family:ui-monospace,Menlo,monospace}
+  ul,ol{padding-left:1.35em} li{margin:.25em 0}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  .hero{background:linear-gradient(155deg,#12202e,#26132b);color:#f0ede5;padding:56px 0 48px}
+  .hero h1{font-size:2.4rem;margin-bottom:.4em}
+  .hero .lead{font-size:1.15rem;color:#d8d0ed;max-width:640px}
+  nav.toc{position:sticky;top:0;z-index:10;background:rgba(245,244,240,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 20px}
+  nav.toc a{font-size:13px;color:var(--muted);text-decoration:none;padding:4px 10px;border-radius:6px;white-space:nowrap}
+  nav.toc a:hover{background:#ece5d5;color:var(--ink)}
+  .sec-title{font-size:1.75rem;font-weight:800;margin-bottom:.3em}
+  .sec-lead{color:var(--muted);font-size:1.05rem;margin-bottom:1.2em;max-width:680px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:12px 0;box-shadow:var(--shadow)}
+  .callout{border-left:4px solid var(--teal);background:#fff;padding:14px 18px;margin:16px 0;border-radius:0 10px 10px 0;box-shadow:var(--shadow)}
+  table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin:14px 0}
+  th{background:var(--ink);color:#f0ede5;padding:9px 12px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:#faf9f6}
+  .steps{counter-reset:step;list-style:none;padding:0}
+  .steps li{counter-increment:step;padding:12px 0 12px 48px;position:relative;border-bottom:1px solid var(--line)}
+  .steps li::before{content:counter(step);position:absolute;left:0;top:12px;width:32px;height:32px;background:var(--ink);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .steps li:last-child{border-bottom:none}
+  .copy-wrap{position:relative;margin:14px 0}
+  .copy-wrap pre{background:#1c2127;color:#d4cfc8;padding:16px;border-radius:var(--radius);font-size:12px;line-height:1.5;overflow-x:auto;max-height:420px;overflow-y:auto}
+  .copy-btn{position:absolute;top:10px;right:10px;background:var(--accent);color:#fff;border:none;padding:6px 14px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}
+  .copy-btn:hover{filter:brightness(1.08)}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0;font-size:14px;font-weight:600}
+  .flow span{background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px}
+  .flow .arrow{color:var(--muted);font-weight:400}
+  details{margin:12px 0}
+  details summary{cursor:pointer;font-weight:700;padding:10px 0}
+  details .inner{padding:0 0 12px 12px;border-left:3px solid var(--line);margin-left:4px}
+  @media print{nav.toc,.copy-btn{display:none} section{break-inside:avoid}}
+  @media(max-width:640px){.hero h1{font-size:1.75rem} table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#b9a5ff;margin-bottom:10px">Overhang Labs</p>
+    <h1>DAEDALUS-Lite — Start Here</h1>
+    <p class="lead">Each week, three founders and three AIs generate startup ideas, blind-judge them, stress-test survivors, vote on favorites, and run 1–2 real-world tests — using only Google Drive, a Sheet, and your existing AI subscriptions.</p>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#start">Start</a>
+    <a href="#agent">Agent setup</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#schedule">Your week</a>
+    <a href="#files">Files</a>
+    <a href="#prompts">Prompts</a>
+    <a href="#setup">Setup</a>
+    <a href="#script">Script vs you</a>
+    <a href="#expect">Expect</a>
+  </div>
+</nav>
+
+<!-- START -->
+<section id="start">
+  <div class="wrap">
+    <h2 class="sec-title">Start here — your first 3 actions</h2>
+    <ol class="steps">
+      <li><strong>Connect your AI to Google Drive (write access).</strong> Gemini: native. ChatGPT: enable Drive app. Claude: Workspace MCP with write tools. Test by creating a Doc in a shared folder.</li>
+      <li><strong>Create the Drive workspace.</strong> Fast path: paste the <a href="#agent">Agent Setup Prompt</a> into a Drive-connected coding agent (~30 min). Manual path: follow <a href="#setup">Setup</a> (~1 hr).</li>
+      <li><strong>Run Cycle 0 (dry run).</strong> Six ideas end-to-end before your first real Monday — no pressure, just shake out the glue.</li>
+    </ol>
+    <div class="callout">
+      <strong>Who reads what:</strong> Everyone reads this page. Muji also builds Apps Script from <code>lite/APPS_SCRIPT_SPEC.md</code>. Full weekly spec: <code>MASTER_PLAN_LITE.md</code>.
+    </div>
+  </div>
+</section>
+
+<!-- AGENT QUICKSTART -->
+<section id="agent">
+  <div class="wrap">
+    <h2 class="sec-title">Agent quickstart — scaffold Drive in one shot</h2>
+    <p class="sec-lead">Use this if one founder has an AI with Google Drive <em>create/update</em> permissions. The agent builds folders, the Sheet, prompt Docs, and a checklist. It does <strong>not</strong> write Apps Script.</p>
+
+    <h3 style="font-size:1rem;margin:1em 0 .5em">When to use</h3>
+    <ul style="color:var(--muted)">
+      <li>Claude + Workspace MCP (write enabled), Gemini in Drive, or ChatGPT + Drive connector</li>
+      <li>Attach all <code>lite/prompts/*.v1.md</code> files from the repo (or give the agent repo read access)</li>
+    </ul>
+
+    <h3 style="font-size:1rem;margin:1em 0 .5em">How to run</h3>
+    <ol>
+      <li>Edit the <strong>VARIABLES</strong> block (founder emails, parent folder).</li>
+      <li>Copy the prompt below (or open <code>lite/DRIVE_SETUP_AGENT_PROMPT.md</code> in the repo).</li>
+      <li>Paste into your agent + attach prompt files → run → verify <code>00_SETUP_CHECKLIST</code> on Drive.</li>
+    </ol>
+
+    <details open>
+      <summary>What the agent creates</summary>
+      <div class="inner">
+        <table>
+          <tr><th>Asset</th><th>Purpose</th></tr>
+          <tr><td>Folder tree</td><td><code>00_Context</code>, <code>01_Prompts</code>, <code>03_Cycles/cycle01/…</code>, <code>05_Backtest</code></td></tr>
+          <tr><td><code>02_Idea_Ledger</code></td><td>Google Sheet — 10 tabs, exact column headers for the script</td></tr>
+          <tr><td>12 prompt Docs</td><td>Copied from <code>lite/prompts/</code> into <code>01_Prompts/</code></td></tr>
+          <tr><td>Config + Niche_Map</td><td>Default settings + ~24 empty niche cells</td></tr>
+          <tr><td><code>00_SETUP_CHECKLIST</code></td><td>Links + human follow-ups (Gems, script, Cycle 0)</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <p style="font-size:14px;color:var(--muted);margin-bottom:8px">Full prompt from <code>lite/DRIVE_SETUP_AGENT_PROMPT.md</code> — edit VARIABLES, attach <code>lite/prompts/*.v1.md</code>, then copy:</p>
+    <div class="copy-wrap">
+      <button class="copy-btn" type="button" onclick="copyPrompt()">Copy prompt</button>
+      <pre id="agent-prompt">## VARIABLES — fill in before running
+
+PARENT_FOLDER: My Drive root
+SHARE_WITH_EDITORS: abbas@..., murtaza@..., muji@...
+REPO_PROMPTS: attached lite/prompts/*.v1.md files
+CONSTITUTION_SOURCE: skip
+
+## YOUR TASK
+
+Set up DAEDALUS-Lite on Google Drive for Overhang Labs. Create folder tree, Sheet (10 tabs with exact headers from lite/APPS_SCRIPT_SPEC.md §1), prompt Docs, Config seed, Niche_Map grid (~24 cells), share with founders, write 00_SETUP_CHECKLIST.
+
+Rules: Idempotent. Exact tab/column names. No API keys. No Apps Script code.
+
+Phases: (1) Folders: 00_Context, 01_Prompts, 03_Cycles/cycle01/{raw_ideas,dossiers,redteams}, 05_Backtest, 04_Playbook placeholder. (2) Sheet 02_Idea_Ledger with tabs Ideas, Niche_Map, Judgments, Forecasts, Preferences, MicroTests, Playbook, Calibration, Audit, Config. (3) Config keys: prompt_versions, niche_dims_active, t0_survivor_frac=0.5, form_pairs_max=6, current_cycle=1, drive_root_folder_id, cycle01_folder_id, raw_ideas_folder_id. (4) Niche_Map empty starter rows. (5) Create Docs in 01_Prompts from each *.v1.md. (6) 00_Context: House_IdeaCard_Format + governance placeholders. (7) Share + checklist with human follow-ups (Gems, script, NotebookLM, Cycle 0).
+
+Report links to root, Sheet, checklist.
+
+For complete column headers and checklist template, also read lite/DRIVE_SETUP_AGENT_PROMPT.md in the repo.</pre>
+    </div>
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section id="glossary">
+  <div class="wrap">
+    <h2 class="sec-title">Glossary — the lingo</h2>
+    <p class="sec-lead">Terms you'll see every week. Defined once, in plain English.</p>
+    <table>
+      <tr><th>Term</th><th>What it means</th></tr>
+      <tr><td><strong>Cycle / cycle01</strong></td><td>One week of work. Folders are named <code>cycle01</code>, <code>cycle02</code>, …</td></tr>
+      <tr><td><strong>Cycle_Brief</strong></td><td>Monday instruction Doc (e.g. <code>cycle01/Cycle_Brief</code>). Lists target problems, empty niches to explore, and who does what. Written by the driver AI using prompt <code>90_cycle_brief</code>.</td></tr>
+      <tr><td><strong>IdeaCard</strong></td><td>One startup idea in the fixed 12-field format (see <code>00_house_format</code>).</td></tr>
+      <tr><td><strong>raw_ideas/</strong></td><td>Folder inside each cycle where each founder's AI saves Monday seed output (e.g. <code>muji_seed</code>, <code>abbas_seed</code>).</td></tr>
+      <tr><td><strong>blinded_cards</strong></td><td>Tuesday output — ideas rewritten to one voice with random IDs so judges can't tell who wrote them.</td></tr>
+      <tr><td><strong>T0–T5</strong></td><td>Stages: T0 screen → T1 research dossier → T2 red-team → T3 forecast → T4 human vote → T5 micro-test.</td></tr>
+      <tr><td><strong>02_Idea_Ledger</strong></td><td>The Google Sheet = database (10 tabs: Ideas, Judgments, Preferences, …).</td></tr>
+      <tr><td><strong>Apps Script</strong></td><td>Small program attached to the Sheet. Blinds ideas, builds ballots, scores Elo, creates Forms, exports digest. Muji builds it from <code>lite/APPS_SCRIPT_SPEC.md</code>.</td></tr>
+      <tr><td><strong>Gem / Project</strong></td><td>Saved AI role (Seed, Screen, Killer, …) whose instructions come from a prompt Doc in <code>01_Prompts/</code>.</td></tr>
+      <tr><td><strong>Niche_Map</strong></td><td>Sheet tab — grid of industry × buyer × … Empty cells = white space to explore in the brief.</td></tr>
+      <tr><td><strong>Playbook</strong></td><td>Sheet tab of learned heuristics ("ideas like X usually die because Y"). Feeds next Monday's brief.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="schedule">
+  <div class="wrap">
+    <h2 class="sec-title">Your week — who does what</h2>
+    <p class="sec-lead">Work async. No standing meetings. The brief, blinded cards, and Thursday Form are the sync points.</p>
+
+    <div class="flow">
+      <span>Mon Seed</span><span class="arrow">→</span>
+      <span>Tue Blind + judge</span><span class="arrow">→</span>
+      <span>Wed Dossier + attack</span><span class="arrow">→</span>
+      <span>Thu Vote</span><span class="arrow">→</span>
+      <span>Fri Test + learn</span>
+    </div>
+
+    <table id="schedule-table">
+      <tr>
+        <th>Day</th>
+        <th>Abbas (GPT)</th>
+        <th>Murtaza (Claude)</th>
+        <th>Muji (Gemini)</th>
+        <th>~Time</th>
+      </tr>
+      <tr>
+        <td><strong>Mon</strong></td>
+        <td>Read <code>Cycle_Brief</code> → run <strong>Seed</strong> Gem → save to <code>raw_ideas/</code></td>
+        <td>Same</td>
+        <td>Write or review <code>Cycle_Brief</code> → run Seed</td>
+        <td>1–2 hr</td>
+      </tr>
+      <tr>
+        <td><strong>Tue</strong></td>
+        <td>Judge ballot pairs (<strong>Screen</strong> Gem)</td>
+        <td>Same</td>
+        <td>Run script <em>Ingest &amp; Blind</em> (when ready) → judge ballots</td>
+        <td>45–90 min</td>
+      </tr>
+      <tr>
+        <td><strong>Wed</strong></td>
+        <td><strong>Dossier</strong> for your survivors; <strong>red-team</strong> others' ideas (different family)</td>
+        <td>Same</td>
+        <td>Same</td>
+        <td>1–2 hr</td>
+      </tr>
+      <tr>
+        <td><strong>Thu AM</strong></td>
+        <td><strong>Forecast</strong> Gem — 2–3 testable claims per survivor</td>
+        <td>Same</td>
+        <td>Same</td>
+        <td>~30 min</td>
+      </tr>
+      <tr>
+        <td><strong>Thu PM</strong></td>
+        <td colspan="3"><strong>All three:</strong> fill the T4 Google Form (blinded pairs) — mandatory, 30–45 min</td>
+        <td>30–45 min</td>
+      </tr>
+      <tr>
+        <td><strong>Fri</strong></td>
+        <td>Pick 1–2 micro-tests; approve playbook entries</td>
+        <td>Same</td>
+        <td>Run script <em>Close Cycle</em>; digest to WhatsApp</td>
+        <td>30–60 min</td>
+      </tr>
+    </table>
+    <p style="font-size:14px;color:var(--muted)">Print this table: it is your week-at-a-glance.</p>
+
+    <details>
+      <summary>Monday detail — what is Cycle_Brief?</summary>
+      <div class="inner">
+        <p>Before anyone generates ideas, one AI (default: Muji's Gemini) reads the Sheet's <code>Niche_Map</code>, <code>Playbook</code>, and last week's <code>Calibration</code>, then writes <code>Cycle_Brief.gdoc</code> into the cycle folder. It answers: <em>what problems should we explore, which empty niches should we fill, and what should each founder focus on?</em> Then all three run the Seed prompt against that brief and drop 5–8 IdeaCards each into <code>raw_ideas/</code>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Tuesday detail — what happens to raw_ideas?</summary>
+      <div class="inner">
+        <p>Apps Script reads every Doc in <code>raw_ideas/</code>, parses IdeaCards, deduplicates, runs ethics check, rewrites to one anonymous voice, assigns IDs like <code>A-01</code>, and writes <code>blinded_cards</code>. Founders never judge raw files — only blinded cards. Then each founder scores assigned pairs; script computes Elo and marks ~top 50% as survivors.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- FILES -->
+<section id="files">
+  <div class="wrap">
+    <h2 class="sec-title">Files — repo vs Drive</h2>
+    <p class="sec-lead">Three places. Don't confuse them.</p>
+    <table>
+      <tr><th>Location</th><th>What lives there</th></tr>
+      <tr><td><code>lite/prompts/*.md</code> (git repo)</td><td>Version-controlled prompt source. Edit here; bump <code>v1</code> → <code>v2</code> when improving.</td></tr>
+      <tr><td><code>Drive …/01_Prompts/*.gdoc</code></td><td>What your AIs read at runtime. Upload/copy from repo at setup.</td></tr>
+      <tr><td><code>Drive …/03_Cycles/cycleNN/</code></td><td>That week's artifacts: <code>Cycle_Brief</code>, <code>raw_ideas/</code>, <code>blinded_cards</code>, <code>dossiers/</code>, <code>redteams/</code></td></tr>
+      <tr><td><code>Drive …/02_Idea_Ledger</code></td><td>The Sheet — all structured data (ideas, scores, preferences, playbook).</td></tr>
+      <tr><td>Apps Script (inside Sheet)</td><td>Automation code — spec in <code>lite/APPS_SCRIPT_SPEC.md</code>, not in repo yet.</td></tr>
+    </table>
+
+    <div class="card" style="font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.7;background:#1c2127;color:#d4cfc8">
+      <span style="color:#60b3ff">Overhang Labs — DAEDALUS-Lite/</span><br>
+      ├── <span style="color:#60b3ff">00_Context/</span> <span style="color:#6e7a8a">← Constitution, IdeaCard format</span><br>
+      ├── <span style="color:#60b3ff">01_Prompts/</span> <span style="color:#6e7a8a">← AI role instructions</span><br>
+      ├── <span style="color:#ffca64">02_Idea_Ledger</span> <span style="color:#6e7a8a">← THE database (Sheet)</span><br>
+      ├── <span style="color:#60b3ff">03_Cycles/cycle01/</span><br>
+      │ &nbsp;&nbsp; ├── Cycle_Brief <span style="color:#6e7a8a">← Mon instructions</span><br>
+      │ &nbsp;&nbsp; ├── <span style="color:#60b3ff">raw_ideas/</span> <span style="color:#6e7a8a">← Mon AI output</span><br>
+      │ &nbsp;&nbsp; ├── blinded_cards <span style="color:#6e7a8a">← Tue script output</span><br>
+      │ &nbsp;&nbsp; ├── <span style="color:#60b3ff">dossiers/</span> · <span style="color:#60b3ff">redteams/</span><br>
+      │ &nbsp;&nbsp; └── cycle01_digest<br>
+      ├── 04_Playbook <span style="color:#6e7a8a">← rendered from Sheet</span><br>
+      └── <span style="color:#60b3ff">05_Backtest/</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROMPTS -->
+<section id="prompts">
+  <div class="wrap">
+    <h2 class="sec-title">Prompts — which file, when, how</h2>
+    <p class="sec-lead">Each prompt in <code>01_Prompts/</code> is a Google Doc you paste into a Gem/Project, or that the script calls internally.</p>
+
+    <table>
+      <tr><th>Prompt</th><th>When</th><th>Who</th><th>How to run</th></tr>
+      <tr><td><code>90_cycle_brief</code></td><td>Mon first</td><td>Driver AI</td><td>"Read Niche_Map + Playbook + Calibration; write Cycle_Brief to this cycle folder."</td></tr>
+      <tr><td><code>10_seed</code></td><td>Mon</td><td>All three</td><td>Seed Gem → "Read Cycle_Brief; output 5–8 IdeaCards to raw_ideas/ as &lt;name&gt;_seed"</td></tr>
+      <tr><td><code>11_variation_operators</code></td><td>Mon (cycle 2+)</td><td>All three</td><td>Mutate/crossover prior elites per brief</td></tr>
+      <tr><td><code>30_pairwise_screen</code></td><td>Tue</td><td>All three</td><td>Open ballot doc → Screen Gem → return picks with cited criterion</td></tr>
+      <tr><td><code>40_evidence_dossier</code></td><td>Wed</td><td>Owner of idea</td><td>Deep Research → save dossier to dossiers/</td></tr>
+      <tr><td><code>50_redteam</code></td><td>Wed</td><td><em>Different</em> founder</td><td>Killer + advocate rebuttal → redteams/</td></tr>
+      <tr><td><code>60_forecast</code></td><td>Thu AM</td><td>Owner</td><td>2–3 resolvable claims with dates</td></tr>
+      <tr><td><code>70_preference_note_guide</code></td><td>Thu PM</td><td>Humans</td><td>Read before filling Form — consistent note tags</td></tr>
+      <tr><td><code>80_playbook_extract</code></td><td>Fri</td><td>Driver + humans</td><td>Propose heuristics; founders approve</td></tr>
+      <tr><td><code>20_blind_normalize</code><br><code>21_ethics_screen</code></td><td>Tue</td><td><strong>Script only</strong></td><td>Not a Gem — Apps Script calls Gemini with these</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>Wire a Gem in 3 steps:</strong> (1) Open the prompt Doc in <code>01_Prompts/</code>. (2) Create a Gem/Project/Custom GPT; paste the Doc as instructions. (3) Add: "Always read <code>00_Context</code> and the current cycle's <code>Cycle_Brief</code> from Drive before running."
+    </div>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section id="setup">
+  <div class="wrap">
+    <h2 class="sec-title">Setup — 4 steps</h2>
+    <ol class="steps">
+      <li><strong>Connect AIs to Drive</strong> (~30 min, all founders). Verify each can create a test Doc in the shared folder.</li>
+      <li><strong>Scaffold Drive</strong> (~30–60 min). <em>Option A:</em> <a href="#agent">Agent prompt</a>. <em>Option B:</em> manual folder tree + upload <code>lite/prompts/</code> + create Sheet with 10 tabs (headers in APPS_SCRIPT_SPEC §1).</li>
+      <li><strong>Build script skeleton</strong> (~1 day, Muji). APPS_SCRIPT_SPEC steps 1–4 minimum: blind → ballots → Form. Steps 5–7 add calibration, digest, triggers.</li>
+      <li><strong>Cycle 0 dry run</strong> (~2 hr, all). Six ideas: seed → blind → screen → one dossier + red-team → mini Form → confirm Sheet rows and blinding.</li>
+    </ol>
+    <p style="font-size:14px;color:var(--muted)">Also: create two NotebookLM notebooks (cycle archive + backtest post-mortems). Create Seed, Screen, Killer, Forecast Gems per founder.</p>
+  </div>
+</section>
+
+<!-- SCRIPT VS YOU -->
+<section id="script">
+  <div class="wrap">
+    <h2 class="sec-title">Script vs you — who does what</h2>
+    <table>
+      <tr><th>Apps Script (robot)</th><th>Founders + AIs (you)</th></tr>
+      <tr><td>Read <code>raw_ideas/</code>, blind, assign anon IDs</td><td>Generate IdeaCards (Seed Gem)</td></tr>
+      <tr><td>Ethics filter, dedup, write Sheet rows</td><td>Write dossiers, red-teams, forecasts</td></tr>
+      <tr><td>Build ballot docs + compute Elo</td><td>Judge pairs (Screen Gem)</td></tr>
+      <tr><td>Build T4 Google Form + tally votes</td><td>Fill Form (ground truth — cannot skip)</td></tr>
+      <tr><td>Calibration math, export digest, WhatsApp nudge</td><td>Pick micro-tests, approve playbook, run tests in the real world</td></tr>
+    </table>
+    <p style="font-size:14px;color:var(--muted)">If the script breaks: blind manually with Gemini + <code>20_blind_normalize</code>; tally wins by hand. Don't skip a cycle.</p>
+  </div>
+</section>
+
+<!-- EXPECT -->
+<section id="expect">
+  <div class="wrap">
+    <h2 class="sec-title">What to expect</h2>
+    <p class="sec-lead">~5 weekly cycles before 6 Aug. Stated plainly.</p>
+    <table>
+      <tr><th>Per cycle</th><th>~Count</th></tr>
+      <tr><td>Raw ideas in</td><td>18–24</td></tr>
+      <tr><td>Survive blind screen</td><td>8–12</td></tr>
+      <tr><td>Get dossier + red-team</td><td>4–6</td></tr>
+      <tr><td>Reach founder vote</td><td>3–4</td></tr>
+      <tr><td>Real micro-test</td><td>1–2</td></tr>
+    </table>
+    <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px">
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:8px">You will get</h3>
+        <ul style="font-size:14px;color:var(--muted)">
+          <li>Less self-preference bias (blinding works)</li>
+          <li>Recorded shared founder taste</li>
+          <li>Ideas spread across niches, not one cluster</li>
+          <li>Sharper briefs each week (playbook compounds)</li>
+          <li>≥1 opportunity at a real test by 6 Aug</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:8px">You will not get</h3>
+        <ul style="font-size:14px;color:var(--muted)">
+          <li>Statistically significant calibration (tiny samples)</li>
+          <li>Thousands of ideas per cycle</li>
+          <li>Fully autonomous operation — humans required weekly</li>
+        </ul>
+      </div>
+    </div>
+
+    <details style="margin-top:20px">
+      <summary>Lite vs full DAEDALUS (optional)</summary>
+      <div class="inner">
+        <p>Lite is a <em>parallel track</em> — runs this week with Drive, no Python server. It trades scale and statistical rigor for legibility. The Sheet schema mirrors the coded system so Lite data imports later. Full detail: <code>MASTER_PLAN_LITE.md</code> §5.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<footer style="padding:28px 0;text-align:center;font-size:13px;color:var(--muted);background:#1c2127;color:#8a939f">
+  <div class="wrap">DAEDALUS-Lite v0.2 · Companion to <code style="background:#2d3748;color:#90cdf4">MASTER_PLAN_LITE.md</code> · Agent prompt: <code style="background:#2d3748;color:#90cdf4">lite/DRIVE_SETUP_AGENT_PROMPT.md</code></div>
+</footer>
+
+<script>
+function copyPrompt(){
+  const el=document.getElementById('agent-prompt');
+  navigator.clipboard.writeText(el.innerText).then(()=>{
+    const btn=document.querySelector('.copy-btn');
+    const orig=btn.textContent;
+    btn.textContent='Copied!';
+    setTimeout(()=>{btn.textContent=orig},2000);
+  });
+}
+</script>
+</body>
+</html>
